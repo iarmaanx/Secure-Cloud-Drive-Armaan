@@ -194,6 +194,7 @@
     }
 
     /* ===== GLOBAL ===== */
+    *, *::before, *::after { box-sizing: border-box; }
     * { transition: all 0.3s ease; }
     .hidden { display: none !important; }
     
@@ -280,6 +281,26 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
 
+    .navbar-inner {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      min-width: 0;
+    }
+
     .nav-brand {
       display: flex;
       align-items: center;
@@ -357,6 +378,7 @@
 
     /* ===== STATS CARDS ===== */
     .stat-card {
+      min-width: 0;
       background: rgba(255, 255, 255, 0.03);
       border-radius: 16px;
       padding: 20px;
@@ -376,6 +398,7 @@
 
     .stat-number {
       font-size: 1rem;
+      overflow-wrap: anywhere;
       font-weight: 800;
       background: linear-gradient(135deg, #fff, #818cf8);
       -webkit-background-clip: text;
@@ -440,6 +463,7 @@
     }
     
     .file-card {
+      min-width: 0;
       background: rgba(255, 255, 255, 0.03);
       border-radius: 16px;
       padding: 20px 16px;
@@ -749,6 +773,37 @@
       width: 100%;
     }
 
+    .dashboard-container {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 24px 16px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .dashboard-container > .section-card + .section-card {
+      margin-top: 24px;
+    }
+
+    .files-toolbar {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .files-toolbar .section-title {
+      margin-bottom: 0;
+    }
+
     .filter-control,
     .view-toggle,
     .theme-toggle,
@@ -931,18 +986,34 @@
     body[data-theme="light"] .orb { opacity: 0.08; }
 
     /* ===== RESPONSIVE ===== */
+    @media (min-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 900px) {
+      .toolbar-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .toolbar-controls .search-box { grid-column: span 2; }
+      .view-switch { min-width: 0; }
+      .view-toggle { flex: 1; min-width: 0; padding-right: 8px; padding-left: 8px; }
+    }
+
     @media (max-width: 640px) {
       .stat-number { font-size: 1.5rem; }
       .drop-zone { padding: 32px 20px; }
       .section-card { padding: 16px; }
-      .file-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
-      .navbar .flex-wrap { gap: 8px; }
+      .file-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+      .navbar-inner { align-items: flex-start; }
+      .nav-controls { justify-content: flex-start; gap: 8px; }
       .session-timer { font-size: 0.7rem; padding: 2px 8px; min-width: 60px; }
       .user-badge { font-size: 0.75rem; padding: 4px 10px; }
+      .user-badge > span { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .toast { bottom: 16px; right: 16px; left: 16px; max-width: none; }
       .toolbar-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .toolbar-controls .search-box { grid-column: 1 / -1; }
-      .filter-control { width: 100%; }
+      .filter-control { width: 100%; min-width: 0; padding: 8px; }
+      .sort-select { min-width: 0; max-width: 100%; padding: 8px; }
+      .file-actions { gap: 6px; }
+      .file-actions button { min-height: 40px; padding: 7px 8px; }
       .file-list-view .file-card {
         grid-template-columns: 36px minmax(0, 1fr);
         gap: 8px;
@@ -953,6 +1024,19 @@
         justify-content: flex-start;
       }
       .modal-box { padding: 20px; width: calc(100% - 24px); max-height: 88vh; }
+    }
+
+    @media (max-width: 380px) {
+      .dashboard-container { padding: 16px 10px; }
+      .section-card { padding: 12px; border-radius: 16px; }
+      .stat-card { padding: 14px 10px; }
+      .file-card { padding: 14px 10px; }
+      .file-actions button { font-size: 0.6rem; padding: 6px; }
+      .view-toggle { font-size: 0.72rem; padding: 6px 4px; }
+    }
+
+    @media (pointer: coarse) {
+      .file-actions button { min-height: 40px; }
     }
   </style>
 </head>
@@ -1002,13 +1086,13 @@
 
   <!-- ===== NAVIGATION ===== -->
   <nav class="navbar">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+    <div class="navbar-inner">
       <div class="nav-brand">
         🔒 SecureCloud
         <span>v2.0</span>
       </div>
       
-      <div class="flex items-center gap-3 flex-wrap">
+      <div class="nav-controls">
         <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to light theme">☀️ Light</button>
         <button id="installButton" class="install-button hidden" type="button">⬇ Install</button>
         <span id="sessionTimer" class="session-timer secure">⏰ 05:00</span>
@@ -1024,10 +1108,10 @@
   </nav>
 
   <!-- ===== MAIN CONTENT ===== -->
-  <div class="max-w-6xl mx-auto px-4 py-6 relative z-10">
+  <div class="dashboard-container">
     
     <!-- ===== STATS ===== -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-number" id="totalFiles">0</div>
         <div class="stat-label">📁 Total Files</div>
@@ -1047,7 +1131,7 @@
     </div>
 
     <!-- ===== UPLOAD SECTION ===== -->
-    <div class="section-card mb-6">
+    <div class="section-card">
       <div class="section-title">
         <span>📤</span> Upload Files
         <span class="text-xs text-gray-500 ml-auto">Max 200MB per file</span>
@@ -1075,7 +1159,7 @@
 
     <!-- ===== FILES SECTION ===== -->
     <div class="section-card">
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+      <div class="files-toolbar">
         <div class="section-title" style="margin-bottom: 0;">
           <span>📁</span> Your Files
           <span id="fileCount" class="text-xs text-gray-500 font-normal">(0)</span>
