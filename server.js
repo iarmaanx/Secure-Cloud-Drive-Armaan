@@ -1,5 +1,7 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -9,25 +11,68 @@ const { OAuth2Client } = require('google-auth-library');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || `http://localhost:${PORT}`;
 const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 
 // ============================================
-// IMPORTANT: Serve static files FIRST
+// SECURITY MIDDLEWARE
 // ============================================
-app.use((req, res, next) => {
-  let pathname;
-  try {
-    pathname = path.posix.normalize(decodeURIComponent(new URL(req.originalUrl, 'http://localhost').pathname));
-  } catch {
-    return res.sendStatus(400);
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: [
+        "'self'",
+        "'unsafe-inline'",
+        'https://accounts.google.com',
+        'https://apis.google.com',
+        'https://cdn.tailwindcss.com'
+      ],
+      styleSrc: [
+        "'self'",
+        "'unsafe-inline'",
+        'https://accounts.google.com',
+        'https://cdn.tailwindcss.com'
+      ],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://*.googleusercontent.com'],
+      mediaSrc: ["'self'", 'blob:'],
+      frameSrc: ["'self'", 'https://accounts.google.com'],
+      connectSrc: ["'self'", 'https://accounts.google.com', 'https://www.googleapis.com'],
+      fontSrc: ["'self'", 'data:'],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"]
+    }
   }
+}));
 
-  if (pathname === '/users.json' || pathname === '/storage' || pathname.startsWith('/storage/')) {
-    return res.sendStatus(404);
-  }
-  next();
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || origin === ALLOWED_ORIGIN) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
+  methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { message: 'Too many authentication requests. Please try again later.' }
 });
-app.use(express.static(__dirname));
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 300,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false
+});
+
+app.use('/api/', apiLimiter);
 
 // Create storage directory
 const DATA_DIR = process.env.DATA_DIR || __dirname;
@@ -38,6 +83,66 @@ if (!fs.existsSync(DATA_DIR)) {
 if (!fs.existsSync(STORAGE_DIR)) {
   fs.mkdirSync(STORAGE_DIR, { recursive: true });
 }
+
+const FILE_ID_PATTERN = /^[0-9a-f]{16}$/;
+
+function generateFileId() {
+  let fileId;
+  do {
+    fileId = crypto.randomBytes(8).toString('hex');
+  } while (!FILE_ID_PATTERN.test(fileId));
+  return fileId;
+}
+
+function migrateExistingFileIds() {
+  if (!fs.existsSync(STORAGE_DIR)) return;
+
+  for (const userDirectory of fs.readdirSync(STORAGE_DIR)) {
+    const userDir = path.join(STORAGE_DIR, userDirectory);
+    if (!fs.statSync(userDir).isDirectory()) continue;
+
+    const usedIds = new Set();
+    for (const fileName of fs.readdirSync(userDir)) {
+      if (!fileName.endsWith('.json')) continue;
+      const id = fileName.slice(0, -5);
+      if (FILE_ID_PATTERN.test(id)) usedIds.add(id);
+    }
+
+    for (const fileName of fs.readdirSync(userDir)) {
+      if (!fileName.endsWith('.json')) continue;
+      const oldId = fileName.slice(0, -5);
+      if (FILE_ID_PATTERN.test(oldId)) continue;
+
+      const oldPath = path.join(userDir, fileName);
+      let fileData;
+      try {
+        fileData = JSON.parse(fs.readFileSync(oldPath, 'utf-8'));
+      } catch {
+        fs.unlinkSync(oldPath);
+        continue;
+      }
+
+      let newId;
+      do {
+        newId = generateFileId();
+      } while (usedIds.has(newId));
+      usedIds.add(newId);
+
+      const originalName = typeof fileData.originalName === 'string'
+        ? fileData.originalName
+        : (typeof fileData.fileName === 'string' ? fileData.fileName : oldId);
+      fileData.id = newId;
+      fileData.fileName = originalName;
+      fileData.originalName = originalName;
+
+      const newPath = path.join(userDir, `${newId}.json`);
+      fs.writeFileSync(newPath, JSON.stringify(fileData, null, 2));
+      fs.unlinkSync(oldPath);
+    }
+  }
+}
+
+migrateExistingFileIds();
 
 // ============================================
 // PERSISTENT USER STORAGE
@@ -84,7 +189,6 @@ let users = loadUsers();
 // MIDDLEWARE
 // ============================================
 
-app.use(cors());
 app.use(express.json({ limit: '200mb' }));
 app.use(express.urlencoded({ limit: '200mb', extended: true }));
 
@@ -138,9 +242,9 @@ function authenticate(req, res, next) {
 
   if (Date.now() - session.lastActivity > SESSION_TIMEOUT) {
     clearSession(token);
-    return res.status(401).json({ 
+    return res.status(401).json({
       message: 'Session expired. Please login again.',
-      expired: true 
+      expired: true
     });
   }
 
@@ -154,16 +258,25 @@ function authenticate(req, res, next) {
 // ROUTES
 // ============================================
 
-// Root route - serve index.html
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
+const publicFiles = new Map([
+  ['/index.html', 'index.html'],
+  ['/dashboard.html', 'dashboard.html'],
+  ['/favicon.svg', 'favicon.svg'],
+  ['/logo1.gif', 'logo1.gif'],
+  ['/manifest.webmanifest', 'manifest.webmanifest']
+]);
+
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'dashboard.html')));
+for (const [route, fileName] of publicFiles) {
+  app.get(route, (req, res) => res.sendFile(path.join(__dirname, fileName)));
+}
 
 app.get('/api/auth/config', (req, res) => {
   res.json({ googleClientId: GOOGLE_CLIENT_ID || null });
 });
 
-app.post('/api/auth/google', async (req, res) => {
+app.post('/api/auth/google', authLimiter, async (req, res) => {
   if (!GOOGLE_CLIENT_ID) {
     return res.status(503).json({ message: 'Google sign-in is not configured on this server' });
   }
@@ -219,9 +332,9 @@ app.post('/api/auth/google', async (req, res) => {
 app.post('/api/logout', authenticate, (req, res) => {
   const userId = req.userId;
   clearSession(req.sessionToken);
-  
+
   console.log(`👋 User logged out: ${userId}`);
-  res.json({ 
+  res.json({
     message: 'Logged out successfully',
     redirect: '/'
   });
@@ -231,7 +344,7 @@ app.post('/api/logout', authenticate, (req, res) => {
 app.get('/api/session-status', authenticate, (req, res) => {
   const session = sessions.get(req.sessionToken);
   const timeRemaining = Math.max(0, SESSION_TIMEOUT - (Date.now() - session.lastActivity));
-  
+
   res.json({
     active: true,
     timeRemaining: Math.floor(timeRemaining / 1000),
@@ -243,38 +356,44 @@ app.get('/api/session-status', authenticate, (req, res) => {
 app.post('/uploadEncrypted', authenticate, async (req, res) => {
   const userId = req.userId;
   const { fileName, encryptedData, fileSize, fileType } = req.body;
-  
-  if (!fileName || !encryptedData) {
+
+  if (typeof fileName !== 'string' || !fileName || fileName.length > 255 ||
+      typeof encryptedData !== 'string' || !encryptedData) {
     return res.status(400).json({ message: 'Missing fileName or encryptedData' });
   }
-  
+
   try {
-    const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
     const userDir = path.join(STORAGE_DIR, userId);
-    
+
     if (!fs.existsSync(userDir)) {
       fs.mkdirSync(userDir, { recursive: true });
     }
-    
-    const filePath = path.join(userDir, `${safeName}.json`);
-    
+
+    let fileId;
+    let filePath;
+    do {
+      fileId = generateFileId();
+      filePath = path.join(userDir, `${fileId}.json`);
+    } while (fs.existsSync(filePath));
+
     const fileData = {
-      fileName: safeName,
+      id: fileId,
+      fileName,
       originalName: fileName,
       data: encryptedData,
       fileSize: fileSize || 0,
       fileType: fileType || 'unknown',
       uploadedAt: new Date().toISOString()
     };
-    
+
     fs.writeFileSync(filePath, JSON.stringify(fileData, null, 2));
-    
+
     console.log(`📁 File uploaded: ${fileName} by ${userId}`);
-    
-    res.json({ 
-      fileId: safeName, 
+
+    res.json({
+      fileId,
       message: 'File stored successfully! 🎉',
-      fileName: safeName,
+      fileName,
       uploadedAt: fileData.uploadedAt
     });
   } catch (err) {
@@ -287,16 +406,17 @@ app.post('/uploadEncrypted', authenticate, async (req, res) => {
 app.get('/files', authenticate, (req, res) => {
   const userId = req.userId;
   const userDir = path.join(STORAGE_DIR, userId);
-  
+
   if (!fs.existsSync(userDir)) {
     return res.json({ files: [] });
   }
-  
+
   try {
     const files = fs.readdirSync(userDir)
       .filter(file => file.endsWith('.json'))
-      .map(file => file.replace('.json', ''));
-    
+      .map(file => file.replace('.json', ''))
+      .filter(fileId => FILE_ID_PATTERN.test(fileId));
+
     const fileMetadata = files.map(fileId => {
       try {
         const filePath = path.join(userDir, `${fileId}.json`);
@@ -318,7 +438,7 @@ app.get('/files', authenticate, (req, res) => {
         };
       }
     });
-    
+
     res.json({ files: fileMetadata });
   } catch (err) {
     console.error('Error listing files:', err);
@@ -326,16 +446,25 @@ app.get('/files', authenticate, (req, res) => {
   }
 });
 
+function validateFileId(req, res, next, id) {
+  if (!FILE_ID_PATTERN.test(id)) {
+    return res.status(400).json({ message: 'Invalid file ID' });
+  }
+  next();
+}
+
+app.param('id', validateFileId);
+
 // Get file
 app.get('/files/:id', authenticate, (req, res) => {
   const userId = req.userId;
   const id = req.params.id;
   const filePath = path.join(STORAGE_DIR, userId, `${id}.json`);
-  
+
   if (!fs.existsSync(filePath)) {
     return res.status(404).json({ message: 'File not found' });
   }
-  
+
   try {
     const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
     res.json(data);
@@ -350,11 +479,11 @@ app.delete('/files/:id', authenticate, (req, res) => {
   const userId = req.userId;
   const id = req.params.id;
   const filePath = path.join(STORAGE_DIR, userId, `${id}.json`);
-  
+
   if (!fs.existsSync(filePath)) {
     return res.status(404).json({ message: 'File not found' });
   }
-  
+
   try {
     fs.unlinkSync(filePath);
     console.log(`🗑️ File deleted: ${id} by ${userId}`);
@@ -369,7 +498,7 @@ app.delete('/files/:id', authenticate, (req, res) => {
 app.get('/api/health', (req, res) => {
   const activeSessions = sessions.size;
   const totalUsers = Object.keys(users).length;
-  
+
   res.json({
     status: 'OK',
     uptime: process.uptime(),
@@ -379,6 +508,10 @@ app.get('/api/health', (req, res) => {
     sessionTimeout: SESSION_TIMEOUT / 1000,
     files: fs.readdirSync(STORAGE_DIR).filter(f => fs.statSync(path.join(STORAGE_DIR, f)).isDirectory()).length
   });
+});
+
+app.use((req, res) => {
+  res.sendStatus(404);
 });
 
 // ============================================

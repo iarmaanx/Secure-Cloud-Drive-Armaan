@@ -6,7 +6,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#0f1724">
-  <title>My Secure Drive</title>
+  <title>SENTINEL VAULT</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* ===== ANIMATIONS ===== */
@@ -1148,18 +1148,235 @@
     @media (pointer: coarse) {
       .file-actions button { min-height: 40px; }
     }
+
+    /* ===== SENTINEL VAULT TACTICAL THEME ===== */
+    :root {
+      --sv-charcoal: #171a12;
+      --sv-panel: #202419;
+      --sv-panel-2: #292d20;
+      --sv-olive: #71843a;
+      --sv-olive-light: #a2b35c;
+      --sv-amber: #d6a64b;
+      --sv-text: #eef1df;
+      --sv-muted: #adb49b;
+    }
+
+    body,
+    body[data-theme="light"] {
+      background: var(--sv-charcoal);
+      color: var(--sv-text);
+      font-family: "Courier New", Courier, monospace;
+      overflow-x: hidden;
+    }
+
+    .classification-banner {
+      position: fixed;
+      left: 0;
+      right: 0;
+      z-index: 1001;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+    }
+    .classification-banner.top { top: 0; }
+    .classification-banner.bottom { bottom: 0; }
+    .classification-unclassified { background: #2f7d4f; color: #eff7ea; }
+    .classification-restricted { background: #1f7a78; color: #f1ffff; }
+    .classification-confidential { background: #315fa3; color: #f1f5ff; }
+    .classification-secret { background: #a93232; color: #fff4f4; }
+    .classification-top-secret { background: #dc8b22; color: #171100; }
+
+    .orb,
+    .particle-container,
+    #particleContainer { display: none !important; }
+
+    .navbar,
+    body[data-theme="light"] .navbar {
+      top: 26px;
+      background: rgba(23, 26, 18, 0.98);
+      border-bottom: 1px solid var(--sv-olive);
+      backdrop-filter: none;
+    }
+    .navbar-inner {
+      max-width: 72rem;
+    }
+    .nav-brand,
+    body[data-theme="light"] .nav-brand {
+      color: var(--sv-text);
+      font-family: Impact, "Arial Black", sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .nav-brand span {
+      background: var(--sv-olive);
+      color: #f7f9eb;
+      border-radius: 0;
+    }
+
+    .dashboard-container {
+      padding-top: 128px;
+      padding-bottom: 48px;
+    }
+    .status-strip {
+      max-width: 72rem;
+      margin: 12px auto 0;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      position: relative;
+      z-index: 101;
+    }
+    .status-cell {
+      min-width: 0;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border: 1px solid #4a5037;
+      background: var(--sv-panel);
+      padding: 8px 10px;
+      border-radius: 0;
+    }
+    .status-label {
+      color: var(--sv-muted);
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .status-value {
+      color: var(--sv-text);
+      margin-top: 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .status-value.vault-unlocked { color: var(--sv-olive-light); }
+    .status-value.vault-locked { color: var(--sv-amber); }
+
+    .stat-card,
+    .section-card,
+    body[data-theme="light"] .stat-card,
+    body[data-theme="light"] .section-card,
+    body[data-theme="light"] .file-card,
+    body[data-theme="light"] .user-badge,
+    .file-card,
+    .modal-box,
+    body[data-theme="light"] .modal-box {
+      background: var(--sv-panel);
+      border: 1px solid #4a5037;
+      border-radius: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+      color: var(--sv-text);
+    }
+    .stat-card:hover,
+    .file-card:hover { transform: none; background: var(--sv-panel-2); border-color: var(--sv-olive); box-shadow: none; }
+    .stat-number,
+    body[data-theme="light"] .stat-number {
+      background: none;
+      -webkit-text-fill-color: var(--sv-text);
+      color: var(--sv-text);
+      font-family: Impact, "Arial Black", sans-serif;
+      letter-spacing: 0.06em;
+    }
+    .stat-label,
+    .file-meta,
+    .file-time,
+    .section-title,
+    body[data-theme="light"] .section-title {
+      color: var(--sv-muted);
+      font-family: "Courier New", Courier, monospace;
+    }
+    .section-title,
+    .file-name,
+    body[data-theme="light"] .file-name { text-transform: uppercase; letter-spacing: 0.04em; }
+    .drop-zone,
+    body[data-theme="light"] .drop-zone {
+      border: 1px dashed var(--sv-olive);
+      border-radius: 0;
+      background: #1b1f16;
+    }
+    .drop-zone.dragover { transform: none; border-color: var(--sv-amber); background: #292d20; }
+
+    .search-box,
+    .sort-select,
+    .filter-control,
+    .view-toggle,
+    .theme-toggle,
+    .install-button,
+    body[data-theme="light"] .search-box,
+    body[data-theme="light"] .sort-select,
+    body[data-theme="light"] .filter-control,
+    body[data-theme="light"] .view-toggle,
+    body[data-theme="light"] .theme-toggle,
+    body[data-theme="light"] .install-button {
+      border: 1px solid #4a5037;
+      border-radius: 0;
+      background: #1b1f16;
+      color: var(--sv-text);
+      font-family: "Courier New", Courier, monospace;
+      text-transform: uppercase;
+    }
+    .view-toggle[aria-pressed="true"] { background: var(--sv-olive); border-color: var(--sv-olive-light); color: #fff; }
+    .file-icon { border-radius: 0; border: 1px solid #4a5037; font-family: Impact, "Arial Black", sans-serif; }
+    .file-actions button,
+    .btn-logout,
+    .theme-toggle,
+    .install-button,
+    .modal-close-btn {
+      border-radius: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .toast { border-radius: 0; }
+    .modal-overlay { background: rgba(10, 12, 8, 0.82); backdrop-filter: none; }
+    .modal-box { border-radius: 0; }
+
+    .zeroize-button {
+      min-height: 54px;
+      border: 1px solid #a84d3d;
+      background: #35211c;
+      color: #efb3a5;
+      border-radius: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    @media (max-width: 900px) {
+      .status-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard-container { padding-top: 170px; }
+    }
+    @media (max-width: 640px) {
+      .navbar { top: 26px; }
+      .status-strip { margin-top: 8px; }
+      .dashboard-container { padding-top: 214px; }
+      .status-cell { min-height: 48px; }
+      .classification-banner { height: 26px; }
+    }
   </style>
 </head>
 <body>
+  <div class="classification-banner top classification-unclassified" role="banner">UNCLASSIFIED</div>
 
   <!-- ===== ENCRYPTION OVERLAY ===== -->
   <div id="encryptionOverlay" class="encryption-overlay">
     <div class="encryption-box">
       <div id="encryptionSpinner" class="encryption-spinner"></div>
-      <span id="encryptionLock" class="encryption-lock">🔐</span>
+      <span id="encryptionLock" class="encryption-lock">SV</span>
       
-      <div class="encryption-title" id="encryptionTitle">Encrypting Your File</div>
-      <div class="encryption-subtitle" id="encryptionSubtitle">AES-256-GCM encryption in progress</div>
+      <div class="encryption-title" id="encryptionTitle">SECURE TRANSFER IN PROGRESS</div>
+      <div class="encryption-subtitle" id="encryptionSubtitle">AES-256-GCM encryption active</div>
       
       <div class="encryption-progress-bar">
         <div class="encryption-progress-fill" id="encryptionProgressFill"></div>
@@ -1169,19 +1386,11 @@
       <div class="encryption-file-name" id="encryptionFileName">file.pdf</div>
       
       <div id="encryptionSuccess" class="encryption-success">
-        <span class="checkmark">✅</span>
-        <div class="success-text">Encryption Complete!</div>
+        <span class="checkmark">OK</span>
+        <div class="success-text">TRANSFER ENCRYPTED</div>
       </div>
     </div>
   </div>
-
-  <!-- ===== PARTICLE CONTAINER ===== -->
-  <div id="particleContainer" class="particle-container"></div>
-
-  <!-- ===== BACKGROUND ORBS ===== -->
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
 
   <!-- ===== TOAST ===== -->
   <div id="toast" class="toast"></div>
@@ -1190,7 +1399,7 @@
   <div id="previewModal" class="modal-overlay">
     <div class="modal-box">
       <div id="previewContent"></div>
-      <button class="modal-close-btn" onclick="closePreview()">✕ Close</button>
+      <button class="modal-close-btn" onclick="closePreview()">CLOSE</button>
     </div>
   </div>
 
@@ -1198,24 +1407,38 @@
   <nav class="navbar">
     <div class="navbar-inner">
       <div class="nav-brand">
-        🔒 SecureCloud
-        <span>v2.0</span>
+        SENTINEL VAULT
+        <span>SV-01</span>
       </div>
       
       <div class="nav-controls">
-        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to light theme">☀️ Light</button>
-        <button id="installButton" class="install-button hidden" type="button">⬇ Install</button>
-        <span id="sessionTimer" class="session-timer secure">⏰ 05:00</span>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Tactical dark theme" disabled>TACTICAL DARK</button>
+        <button id="installButton" class="install-button hidden" type="button">INSTALL</button>
+        <span id="sessionTimer" class="session-timer secure">SESSION 05:00</span>
         <div class="user-badge">
           <div class="user-avatar" id="userAvatar">U</div>
           <span id="userDisplay">Loading...</span>
         </div>
-        <button id="logoutBtn" class="btn-logout">
-          🚪 Logout
-        </button>
+        <button id="logoutBtn" class="btn-logout">DISCONNECT</button>
       </div>
     </div>
   </nav>
+
+  <div class="status-strip" aria-label="Vault status">
+    <div class="status-cell">
+      <span class="status-label">OPERATOR</span>
+      <span class="status-value" id="operatorStatus">Loading</span>
+    </div>
+    <div class="status-cell">
+      <span class="status-label">CLEARANCE</span>
+      <span class="status-value">UNASSIGNED</span>
+    </div>
+    <div class="status-cell">
+      <span class="status-label">VAULT STATE</span>
+      <span class="status-value vault-locked" id="vaultState">LOCKED</span>
+    </div>
+    <button class="zeroize-button" type="button" disabled title="Zeroize vault action is unavailable in this prototype">ZEROIZE VAULT</button>
+  </div>
 
   <!-- ===== MAIN CONTENT ===== -->
   <div class="dashboard-container">
@@ -1224,41 +1447,41 @@
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-number" id="totalFiles">0</div>
-        <div class="stat-label">📁 Total Files</div>
+        <div class="stat-label">TOTAL ITEMS</div>
       </div>
       <div class="stat-card">
         <div class="stat-number" id="totalSize">0 B</div>
-        <div class="stat-label">💾 Total Size</div>
+        <div class="stat-label">VAULT SIZE</div>
       </div>
       <div class="stat-card">
         <div class="stat-number" id="fileTypes">0</div>
-        <div class="stat-label">📊 File Types</div>
+        <div class="stat-label">FORMAT TYPES</div>
       </div>
       <div class="stat-card">
         <div class="stat-number" id="lastUpload">-</div>
-        <div class="stat-label">⏰ Last Upload</div>
+        <div class="stat-label">LAST SECURE TRANSFER</div>
       </div>
     </div>
 
     <!-- ===== UPLOAD SECTION ===== -->
     <div class="section-card">
       <div class="section-title">
-        <span>📤</span> Upload Files
+        <span>SECURE TRANSFER</span>
         <span class="text-xs text-gray-500 ml-auto">Max 200MB per file</span>
       </div>
       
       <div id="dropZone" class="drop-zone" onclick="document.getElementById('fileInput').click()">
         <div class="drop-text">
-          <span class="icon">📁</span>
-          <p class="text-gray-300 font-medium">Drop files here or click to browse</p>
-          <p class="sub-text">Supports any file type • Encrypted before upload</p>
+          <span class="icon">+</span>
+          <p class="text-gray-300 font-medium">DROP ITEMS HERE OR SELECT FILES</p>
+          <p class="sub-text">All file types - encrypted before transfer</p>
         </div>
         <input type="file" id="fileInput" class="hidden" multiple onchange="handleFiles(this.files)" />
       </div>
       
       <div id="uploadProgress" class="mt-3 hidden">
         <div class="flex justify-between text-sm mb-1">
-          <span id="uploadFileName" class="text-gray-400">Uploading...</span>
+          <span id="uploadFileName" class="text-gray-400">TRANSFER STANDBY</span>
           <span id="uploadPercent" class="text-gray-400">0%</span>
         </div>
         <div class="w-full bg-white/5 rounded-full h-2 overflow-hidden">
@@ -1271,7 +1494,7 @@
     <div class="section-card">
       <div class="files-toolbar">
         <div class="section-title" style="margin-bottom: 0;">
-          <span>📁</span> Your Files
+          <span>VAULT ITEMS</span>
           <span id="fileCount" class="text-xs text-gray-500 font-normal">(0)</span>
         </div>
         
@@ -1280,7 +1503,7 @@
             type="text" 
             id="searchInput" 
             class="search-box text-sm" 
-            placeholder="🔍 Search names and types..."
+            placeholder="Search names and types..."
             aria-label="Search files by name or type"
             oninput="applyFiltersAndSort()"
           />
@@ -1289,7 +1512,7 @@
             <option value="oldest">Oldest</option>
             <option value="az">A-Z</option>
             <option value="za">Z-A</option>
-            <option value="size">📊 Size</option>
+            <option value="size">SIZE</option>
           </select>
           <select id="typeFilter" class="filter-control" aria-label="Filter by file type" onchange="applyFiltersAndSort()">
             <option value="all">All types</option>
@@ -1302,8 +1525,8 @@
             <option value="other">Other</option>
           </select>
           <div class="view-switch" role="group" aria-label="File layout">
-            <button id="gridViewButton" class="view-toggle" type="button" aria-pressed="true" onclick="setFileView('grid')">▦ Grid</button>
-            <button id="listViewButton" class="view-toggle" type="button" aria-pressed="false" onclick="setFileView('list')">☷ List</button>
+            <button id="gridViewButton" class="view-toggle" type="button" aria-pressed="true" onclick="setFileView('grid')">GRID</button>
+            <button id="listViewButton" class="view-toggle" type="button" aria-pressed="false" onclick="setFileView('list')">LIST</button>
           </div>
           <input id="dateFrom" class="filter-control date-filter" type="date" aria-label="Files uploaded from date" title="Uploaded from" onchange="applyFiltersAndSort()">
           <input id="dateTo" class="filter-control date-filter" type="date" aria-label="Files uploaded through date" title="Uploaded through" onchange="applyFiltersAndSort()">
@@ -1315,9 +1538,9 @@
       </div>
       
       <div id="emptyState" class="empty-state hidden">
-        <div class="empty-state-icon">📭</div>
-        <h3 id="emptyTitle">No files yet</h3>
-        <p id="emptyMessage">Upload your first file using the drop zone above!</p>
+        <div class="empty-state-icon">0</div>
+        <h3 id="emptyTitle">VAULT EMPTY</h3>
+        <p id="emptyMessage">Initiate a secure transfer to add items.</p>
       </div>
     </div>
   </div>
@@ -1342,9 +1565,9 @@
       successEl.classList.remove('active');
       spinner.style.display = 'block';
       lock.style.display = 'block';
-      lock.textContent = '🔐';
-      title.textContent = 'Encrypting Your File';
-      subtitle.textContent = 'AES-256-GCM encryption in progress';
+      lock.textContent = 'SV';
+      title.textContent = 'SECURE TRANSFER IN PROGRESS';
+      subtitle.textContent = 'AES-256-GCM encryption active';
       progressFill.style.width = '0%';
       percentage.textContent = '0%';
       fileNameEl.textContent = fileName;
@@ -1363,9 +1586,9 @@
         
         // Update lock icon based on progress
         if (progress > 80) {
-          lock.textContent = '🔓';
+          lock.textContent = 'UN';
         } else if (progress > 50) {
-          lock.textContent = '🔒';
+          lock.textContent = 'SV';
         }
         
         if (progress >= 100) {
@@ -1374,12 +1597,9 @@
           setTimeout(() => {
             spinner.style.display = 'none';
             lock.style.display = 'none';
-            title.textContent = '✅ Encryption Complete!';
-            subtitle.textContent = 'Your file is now secure and stored';
+            title.textContent = 'TRANSFER COMPLETE';
+            subtitle.textContent = 'Vault item encrypted and stored';
             successEl.classList.add('active');
-            
-            // Spawn particles
-            spawnParticles();
             
             // Hide after 1.5 seconds
             setTimeout(() => {
@@ -1389,9 +1609,9 @@
                 successEl.classList.remove('active');
                 spinner.style.display = 'block';
                 lock.style.display = 'block';
-                lock.textContent = '🔐';
-                title.textContent = 'Encrypting Your File';
-                subtitle.textContent = 'AES-256-GCM encryption in progress';
+                lock.textContent = 'SV';
+                title.textContent = 'SECURE TRANSFER IN PROGRESS';
+                subtitle.textContent = 'AES-256-GCM encryption active';
                 progressFill.style.width = '0%';
                 percentage.textContent = '0%';
               }, 300);
@@ -1399,46 +1619,6 @@
           }, 300);
         }
       }, 80);
-    }
-    
-    function spawnParticles() {
-      const container = document.getElementById('particleContainer');
-      const colors = ['#4f46e5', '#06b6d4', '#818cf8', '#34d399', '#fbbf24', '#a78bfa'];
-      
-      for (let i = 0; i < 50; i++) {
-        const particle = document.createElement('div');
-        particle.className = 'particle';
-        
-        const size = Math.random() * 8 + 4;
-        const x = Math.random() * window.innerWidth;
-        const y = Math.random() * window.innerHeight;
-        const tx = (Math.random() - 0.5) * 400;
-        const ty = (Math.random() - 0.5) * 400;
-        const color = colors[Math.floor(Math.random() * colors.length)];
-        
-        particle.style.cssText = `
-          position: absolute;
-          width: ${size}px;
-          height: ${size}px;
-          left: ${x}px;
-          top: ${y}px;
-          background: ${color};
-          border-radius: 50%;
-          pointer-events: none;
-          opacity: 1;
-          --tx: ${tx}px;
-          --ty: ${ty}px;
-          animation: encryptParticles 1s ease-out forwards;
-          animation-delay: ${Math.random() * 0.3}s;
-        `;
-        
-        container.appendChild(particle);
-        
-        // Remove after animation
-        setTimeout(() => {
-          particle.remove();
-        }, 1500);
-      }
     }
     
     // ============================================
@@ -1562,11 +1742,12 @@
       document.body.dataset.theme = selectedTheme;
       localStorage.setItem('theme', selectedTheme);
       const button = document.getElementById('themeToggle');
-      const nextTheme = selectedTheme === 'dark' ? 'light' : 'dark';
-      button.textContent = nextTheme === 'light' ? '☀️ Light' : '🌙 Dark';
-      button.setAttribute('aria-label', `Switch to ${nextTheme} theme`);
+      if (button) {
+        button.textContent = 'TACTICAL DARK';
+        button.setAttribute('aria-label', 'Tactical dark theme');
+      }
       document.querySelector('meta[name="theme-color"]').content =
-        selectedTheme === 'dark' ? '#0f1724' : '#f1f5f9';
+        '#171a12';
     }
 
     function setupPwa() {
@@ -1615,6 +1796,10 @@
         }
         document.getElementById('userDisplay').textContent = currentUser.name || currentUser.id || 'User';
         document.getElementById('userAvatar').textContent = (currentUser.name || currentUser.id || 'U').charAt(0).toUpperCase();
+        document.getElementById('operatorStatus').textContent = currentUser.name || currentUser.id || 'UNIDENTIFIED';
+        document.getElementById('vaultState').textContent = 'UNLOCKED';
+        document.getElementById('vaultState').classList.remove('vault-locked');
+        document.getElementById('vaultState').classList.add('vault-unlocked');
         applyTheme(localStorage.getItem('theme'));
         setFileView(fileView, false);
       } catch (e) {
@@ -1677,7 +1862,7 @@
       
       for (const file of files) {
         if (file.size > 200 * 1024 * 1024) {
-          showToast(`⚠️ ${file.name} is too large (max 200MB)`, 'error');
+          showToast(`TRANSFER REJECTED: ${file.name} exceeds 200MB`, 'error');
           continue;
         }
         uploadQueue.push(file);
@@ -1701,7 +1886,7 @@
         await uploadFile(file);
         await loadFiles();
       } catch (err) {
-        showToast(`❌ Failed to upload ${file.name}: ${err.message}`, 'error');
+        showToast(`TRANSFER FAILED: ${file.name}: ${err.message}`, 'error');
       }
       
       processQueue();
@@ -1714,14 +1899,14 @@
       const progressBar = document.getElementById('progressBar');
       
       progressDiv.classList.remove('hidden');
-      fileNameEl.textContent = `🔐 Encrypting: ${file.name}`;
+      fileNameEl.textContent = `ENCRYPTING: ${file.name}`;
       percentEl.textContent = '0%';
       progressBar.style.width = '0%';
       
       try {
         const arrayBuffer = await file.arrayBuffer();
         
-        fileNameEl.textContent = `🔐 Encrypting: ${file.name}`;
+        fileNameEl.textContent = `ENCRYPTING: ${file.name}`;
         percentEl.textContent = '50%';
         progressBar.style.width = '50%';
         
@@ -1737,7 +1922,7 @@
         }
         const base64Data = btoa(binary);
         
-        fileNameEl.textContent = `📤 Uploading: ${file.name}`;
+        fileNameEl.textContent = `SECURE TRANSFER: ${file.name}`;
         percentEl.textContent = '75%';
         progressBar.style.width = '75%';
         
@@ -1754,7 +1939,7 @@
         percentEl.textContent = '100%';
         progressBar.style.width = '100%';
         
-        showToast(`✅ ${file.name} uploaded successfully!`, 'success');
+        showToast(`${file.name} transfer complete`, 'success');
         
       } catch (err) {
         console.error('Upload error:', err);
@@ -1797,7 +1982,7 @@
           );
           return;
         }
-        showToast(`❌ Failed to load files: ${err.message}`, 'error');
+        showToast(`VAULT LOAD FAILED: ${err.message}`, 'error');
       }
     }
     
@@ -1873,16 +2058,16 @@
         const actions = document.createElement('div');
         actions.className = 'file-actions';
         [
-          ['download', '📥 Download', 'btn-download'],
-          ['preview', '👁️ Preview', 'btn-preview'],
-          ['delete', '🗑️ Delete', 'btn-delete']
+          ['download', 'RETRIEVE', 'btn-download'],
+          ['preview', 'INSPECT', 'btn-preview'],
+          ['delete', 'ZEROIZE', 'btn-delete']
         ].forEach(([action, label, className]) => {
           const button = document.createElement('button');
           button.type = 'button';
           button.className = className;
           button.dataset.action = action;
           button.dataset.fileId = fileId;
-          button.setAttribute('aria-label', `${label.replace(/^[^ ]+ /, '')} ${fileName}`);
+          button.setAttribute('aria-label', `${label} ${fileName}`);
           button.textContent = label;
           actions.append(button);
         });
@@ -1923,7 +2108,7 @@
     
     function getFileIcon(filename) {
       if (!filename || typeof filename !== 'string') {
-        return { class: 'other', emoji: '📎' };
+        return { class: 'other', emoji: 'FILE' };
       }
       const ext = filename.split('.').pop()?.toLowerCase() || '';
       const imageExts = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp', 'ico'];
@@ -1934,14 +2119,14 @@
       const zipExts = ['zip', 'rar', '7z', 'tar', 'gz'];
       const codeExts = ['js', 'html', 'css', 'json', 'xml', 'py', 'java', 'cpp', 'c', 'go', 'rs', 'swift', 'kt', 'rb', 'php'];
       
-      if (imageExts.includes(ext)) return { class: 'image', emoji: '🖼️' };
-      if (pdfExts.includes(ext)) return { class: 'pdf', emoji: '📄' };
-      if (docExts.includes(ext)) return { class: 'doc', emoji: '📝' };
-      if (videoExts.includes(ext)) return { class: 'video', emoji: '🎬' };
-      if (audioExts.includes(ext)) return { class: 'audio', emoji: '🎵' };
-      if (zipExts.includes(ext)) return { class: 'zip', emoji: '📦' };
-      if (codeExts.includes(ext)) return { class: 'code', emoji: '💻' };
-      return { class: 'other', emoji: '📎' };
+      if (imageExts.includes(ext)) return { class: 'image', emoji: 'IMG' };
+      if (pdfExts.includes(ext)) return { class: 'pdf', emoji: 'PDF' };
+      if (docExts.includes(ext)) return { class: 'doc', emoji: 'DOC' };
+      if (videoExts.includes(ext)) return { class: 'video', emoji: 'VID' };
+      if (audioExts.includes(ext)) return { class: 'audio', emoji: 'AUD' };
+      if (zipExts.includes(ext)) return { class: 'zip', emoji: 'ARC' };
+      if (codeExts.includes(ext)) return { class: 'code', emoji: 'SRC' };
+      return { class: 'other', emoji: 'FILE' };
     }
     
     function formatSize(bytes) {
@@ -2033,7 +2218,7 @@
     
     async function downloadFile(fileId) {
       try {
-        showToast(`📥 Downloading ${fileId}...`, 'info');
+        showToast(`RETRIEVAL STARTED: ${fileId}`, 'info');
         
         const data = await apiCall(`/files/${encodeURIComponent(fileId)}`);
         
@@ -2043,7 +2228,7 @@
           bytes[i] = binary.charCodeAt(i);
         }
         
-        showToast(`🔐 Decrypting ${fileId}...`, 'info');
+        showToast(`DECRYPTING: ${fileId}`, 'info');
         
         const decrypted = await decryptFile(bytes, currentUser.id);
         
@@ -2057,11 +2242,11 @@
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
         
-        showToast(`✅ ${fileId} downloaded!`, 'success');
+        showToast(`${fileId} retrieved`, 'success');
         
       } catch (err) {
         console.error('Download error:', err);
-        showToast(`❌ Download failed: ${err.message}`, 'error');
+        showToast(`RETRIEVE FAILED: ${err.message}`, 'error');
       }
     }
     
@@ -2156,7 +2341,7 @@
           const download = document.createElement('button');
           download.type = 'button';
           download.className = 'mt-4 bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600';
-          download.textContent = '📥 Download to view';
+          download.textContent = 'RETRIEVE TO VIEW';
           download.addEventListener('click', () => downloadFile(fileId));
           fallback.append(icon, message, size, download);
           previewElement = fallback;
@@ -2169,7 +2354,7 @@
         
       } catch (err) {
         console.error('Preview error:', err);
-        showToast(`❌ Preview failed: ${err.message}`, 'error');
+        showToast(`INSPECTION FAILED: ${err.message}`, 'error');
       }
     }
     
@@ -2187,15 +2372,15 @@
     // ============================================
     
     async function deleteFile(fileId) {
-      if (!confirm(`Delete "${fileId}"? This cannot be undone.`)) return;
+      if (!confirm(`ZEROIZE "${fileId}"? This cannot be undone.`)) return;
       
       try {
         await apiCall(`/files/${encodeURIComponent(fileId)}`, { method: 'DELETE' });
         await loadFiles();
-        showToast(`🗑️ ${fileId} deleted`, 'info');
+        showToast(`${fileId} ZEROIZED`, 'info');
         
       } catch (err) {
-        showToast(`❌ Delete failed: ${err.message}`, 'error');
+        showToast(`ZEROIZE FAILED: ${err.message}`, 'error');
       }
     }
     
@@ -2255,14 +2440,14 @@
     function showToast(message, type = 'info') {
       const toast = document.getElementById('toast');
       const iconMap = {
-        'success': '✅',
-        'error': '❌',
-        'warning': '⚠️',
-        'info': 'ℹ️'
+        'success': 'OK',
+        'error': 'ERR',
+        'warning': 'WARN',
+        'info': 'INFO'
       };
       const icon = document.createElement('span');
       icon.className = 'toast-icon';
-      icon.textContent = iconMap[type] || 'ℹ️';
+      icon.textContent = iconMap[type] || 'INFO';
       toast.replaceChildren(icon, document.createTextNode(` ${message}`));
       toast.className = `toast ${type}`;
       
@@ -2292,16 +2477,16 @@
         updateTimerDisplay();
         
         if (timeRemaining === 60) {
-          showToast('⏰ Session will expire in 1 minute', 'warning');
+          showToast('SESSION WILL EXPIRE IN 1 MINUTE', 'warning');
         }
         
         if (timeRemaining === 30) {
-          showToast('⚠️ Session expiring in 30 seconds!', 'error');
+          showToast('SESSION EXPIRING IN 30 SECONDS', 'error');
         }
         
         if (timeRemaining <= 0) {
           clearInterval(sessionTimer);
-          showToast('⏰ Session expired', 'error');
+          showToast('SESSION EXPIRED', 'error');
           setTimeout(handleAutoLogout, 1000);
         }
       }, 1000);
@@ -2313,7 +2498,7 @@
       
       const mins = Math.floor(timeRemaining / 60);
       const secs = timeRemaining % 60;
-      timerEl.textContent = `⏰ ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      timerEl.textContent = `SESSION ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
       
       timerEl.className = 'session-timer';
       if (timeRemaining < 30) {
@@ -2413,5 +2598,6 @@
       }
     });
   </script>
+  <div class="classification-banner bottom classification-unclassified" role="contentinfo">UNCLASSIFIED</div>
 </body>
 </html>
