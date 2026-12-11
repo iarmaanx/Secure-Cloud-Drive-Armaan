@@ -205,6 +205,13 @@
       -webkit-font-smoothing: antialiased;
       margin: 0;
       min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select {
+      -webkit-tap-highlight-color: transparent;
     }
 
     /* ===== SCROLLBAR ===== */
@@ -509,6 +516,8 @@
       overflow: hidden;
       text-overflow: ellipsis;
       margin-top: 4px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
 
     .file-meta {
@@ -991,27 +1000,81 @@
     }
 
     @media (max-width: 900px) {
+      .navbar-inner {
+        gap: 10px;
+      }
       .toolbar-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .toolbar-controls .search-box { grid-column: span 2; }
       .view-switch { min-width: 0; }
       .view-toggle { flex: 1; min-width: 0; padding-right: 8px; padding-left: 8px; }
+      .drop-zone {
+        padding: 40px 24px;
+      }
     }
 
     @media (max-width: 640px) {
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+      }
       .stat-number { font-size: 1.5rem; }
       .drop-zone { padding: 32px 20px; }
       .section-card { padding: 16px; }
       .file-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
-      .navbar-inner { align-items: flex-start; }
-      .nav-controls { justify-content: flex-start; gap: 8px; }
+      .navbar-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 10px 12px;
+      }
+      .nav-brand {
+        width: 100%;
+        min-width: 0;
+      }
+      .nav-controls {
+        display: grid;
+        width: 100%;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        justify-content: stretch;
+        align-items: center;
+        gap: 6px;
+      }
+      .nav-controls .theme-toggle,
+      .nav-controls .session-timer,
+      .nav-controls .user-badge,
+      .nav-controls .btn-logout {
+        min-width: 0;
+      }
+      .nav-controls .theme-toggle {
+        padding: 8px 10px;
+        white-space: nowrap;
+      }
+      .nav-controls .btn-logout {
+        padding: 8px 10px;
+        white-space: nowrap;
+      }
       .session-timer { font-size: 0.7rem; padding: 2px 8px; min-width: 60px; }
-      .user-badge { font-size: 0.75rem; padding: 4px 10px; }
-      .user-badge > span { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .user-badge { justify-content: center; min-width: 0; font-size: 0.75rem; padding: 4px 8px; }
+      .user-badge > span { min-width: 0; max-width: 18vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .toast { bottom: 16px; right: 16px; left: 16px; max-width: none; }
       .toolbar-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .toolbar-controls .search-box { grid-column: 1 / -1; }
+      .toolbar-controls > * {
+        min-width: 0;
+        max-width: 100%;
+      }
       .filter-control { width: 100%; min-width: 0; padding: 8px; }
       .sort-select { min-width: 0; max-width: 100%; padding: 8px; }
+      .view-switch {
+        width: 100%;
+      }
+      .section-title {
+        flex-wrap: wrap;
+      }
+      .section-title .ml-auto {
+        margin-left: 0;
+        width: 100%;
+      }
       .file-actions { gap: 6px; }
       .file-actions button { min-height: 40px; padding: 7px 8px; }
       .file-list-view .file-card {
@@ -1024,6 +1087,17 @@
         justify-content: flex-start;
       }
       .modal-box { padding: 20px; width: calc(100% - 24px); max-height: 88vh; }
+      .preview-frame,
+      .preview-media,
+      .preview-text {
+        max-height: 72vh;
+      }
+      .empty-state {
+        padding: 40px 12px;
+      }
+      .empty-state-icon {
+        font-size: 64px;
+      }
     }
 
     @media (max-width: 380px) {
@@ -1031,6 +1105,42 @@
       .section-card { padding: 12px; border-radius: 16px; }
       .stat-card { padding: 14px 10px; }
       .file-card { padding: 14px 10px; }
+      .stats-grid { gap: 10px; }
+      .nav-controls {
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        gap: 4px;
+      }
+      .nav-controls .theme-toggle {
+        font-size: 0;
+        width: 42px;
+        padding: 8px;
+      }
+      .nav-controls .theme-toggle::first-letter {
+        font-size: 1rem;
+      }
+      .nav-controls .user-avatar {
+        display: none;
+      }
+      .nav-controls .btn-logout {
+        font-size: 0;
+        width: 42px;
+        padding: 8px;
+      }
+      .nav-controls .btn-logout::first-letter {
+        font-size: 1rem;
+      }
+      .user-badge {
+        max-width: 100%;
+      }
+      .drop-zone {
+        padding: 28px 12px;
+      }
+      .drop-text .icon {
+        font-size: 2.5rem;
+      }
+      .drop-text .sub-text {
+        overflow-wrap: anywhere;
+      }
       .file-actions button { font-size: 0.6rem; padding: 6px; }
       .view-toggle { font-size: 0.72rem; padding: 6px 4px; }
     }
