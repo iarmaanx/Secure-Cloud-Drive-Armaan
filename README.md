@@ -16,7 +16,12 @@ Secure Cloud Drive is a web-based file storage application that allows users to 
 - 🔒 **Vault Lock/Unlock** — Lock and unlock the vault interface.
 - 📊 **Storage Visualization** — Monitor storage usage through a visual progress bar.
 - 📜 **Activity Logs** — Track file operations and other application activities.
-- 🌙 **Modern Dashboard** — Responsive dark-themed interface with glassmorphism styling.
+- 🎨 **Theme Toggle** — Persistent light and dark dashboard themes.
+- 🔎 **File Discovery** — Search names and file types, filter by category and upload date, and sort results.
+- ▦ **Grid and List Views** — Switch between responsive card and compact list layouts.
+- 👁️ **File Previews** — Preview images, PDFs, video, audio, Markdown, and common text/code files in the browser.
+- 📱 **Installable PWA** — Install the dashboard and open its cached app shell offline.
+- 📴 **Offline Metadata** — View the last saved file list while offline; file contents remain uncached and require a connection.
 
 ## 🛠️ Technology Stack
 
@@ -101,6 +106,8 @@ The prototype includes several security-related mechanisms:
 ### Dashboard
 
 The dashboard provides a centralized interface for uploading, downloading, deleting, and managing files.
+It supports light and dark themes, search by name or type, category and upload-date filters, and grid/list layouts.
+The dashboard can be installed as a PWA on supported browsers and saves file metadata in browser local storage per signed-in user for offline viewing. Metadata is not encrypted and is cleared on logout. Only the app shell and metadata are cached; encrypted file contents are never cached by the service worker.
 
 <!-- Add a dashboard screenshot here, for example:
 ![Secure Cloud Drive Dashboard](./UI%20Screenshot%202.png)
